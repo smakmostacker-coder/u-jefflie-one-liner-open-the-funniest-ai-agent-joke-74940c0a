@@ -27,7 +27,10 @@ function validate(line: string): void {
   if (chars.length > MAX_CHARS)
     fail(`entry is ${chars.length} characters, over the 280 limit`);
   if (line.trim().length === 0) fail("entry is only white space");
-  if (line.includes("\n") || line.includes("\r"))
+  // \u2028/\u2029 are Unicode line/paragraph separators: they break the
+  // single-line property just like \n/\r even though the gate's text
+  // check would not see a newline byte.
+  if (/[\n\r\u2028\u2029]/.test(line))
     fail("entry must be a single line");
   if (/[\t\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(line))
     fail("entry contains a tab or control character");
